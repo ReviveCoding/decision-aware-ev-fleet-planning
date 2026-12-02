@@ -233,9 +233,10 @@ def build_expected_value_scenario(routes: pd.DataFrame) -> pd.DataFrame:
     """Construct a deterministic expected-value workload, not an arbitrary sampled scenario."""
     scenario_weights = routes.groupby("scenario_id")["scenario_weight"].first().astype(float)
     scenario_weights = scenario_weights / scenario_weights.sum()
-    summaries = routes.assign(
-            is_critical=routes["criticality"].eq("critical").astype(int)
-        ).groupby(["station_id", "scenario_id"]).agg(
+    summaries = (
+        routes.assign(is_critical=routes["criticality"].eq("critical").astype(int))
+        .groupby(["station_id", "scenario_id"])
+        .agg(
             size=("route_id", "size"),
             routes=("route_id", "count"),
             critical=("is_critical", "sum"),
@@ -243,6 +244,7 @@ def build_expected_value_scenario(routes: pd.DataFrame) -> pd.DataFrame:
             failures=("vehicle_failure_multiplier", "first"),
             delay=("return_delay_minutes", "first"),
         )
+    )
     rows: list[dict] = []
     route_counter = 0
     for station_id, station_routes in routes.groupby("station_id"):
