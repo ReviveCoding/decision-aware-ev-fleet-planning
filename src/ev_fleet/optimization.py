@@ -233,49 +233,39 @@ def build_expected_value_scenario(routes: pd.DataFrame) -> pd.DataFrame:
     """Construct a deterministic expected-value workload, not an arbitrary sampled scenario."""
     scenario_weights = routes.groupby("scenario_id")["scenario_weight"].first().astype(float)
     scenario_weights = scenario_weights / scenario_weights.sum()
+    summaries = (
+        routes.assign(is_critical=routes["criticality"].eq("critical").astype(int))
+        .groupby(["station_id", "scenario_id"])
+        .agg(
+            size=("route_id", "size"),
+            routes=("route_id", "count"),
+            critical=("is_critical", "sum"),
+            capacity=("charger_capacity_factor", "first"),
+            failures=("vehicle_failure_multiplier", "first"),
+            delay=("return_delay_minutes", "first"),
+        )
+    )
     rows: list[dict] = []
     route_counter = 0
     for station_id, station_routes in routes.groupby("station_id"):
-        counts = station_routes.groupby("scenario_id").size().reindex(scenario_weights.index, fill_value=0)
-        expected_count = max(1, int(round(float((counts * scenario_weights).sum()))))
-        critical_counts = (
-            station_routes.assign(is_critical=station_routes["criticality"].eq("critical").astype(int))
-            .groupby("scenario_id")["is_critical"]
-            .sum()
-            .reindex(scenario_weights.index, fill_value=0)
-        )
-        expected_critical = min(expected_count, int(round(float((critical_counts * scenario_weights).sum()))))
+        summary = summaries.loc[station_id].reindex(scenario_weights.index)
+        expected_count = max(1, int(round(float((summary["size"].fillna(0) * scenario_weights).sum()))))
+        critical = float((summary["critical"].fillna(0) * scenario_weights).sum())
+        expected_critical = min(expected_count, int(round(critical)))
 
-        per_route_weights = station_routes["scenario_id"].map(scenario_weights).to_numpy(dtype=float)
-        scenario_route_counts = (
-            station_routes.groupby("scenario_id")["route_id"].transform("count").to_numpy(dtype=float)
-        )
+        scenario_ids = station_routes["scenario_id"]
+        per_route_weights = scenario_ids.map(scenario_weights).to_numpy(dtype=float)
+        scenario_route_counts = scenario_ids.map(summary["routes"]).to_numpy(dtype=float)
         per_route_weights = per_route_weights / np.maximum(scenario_route_counts, 1.0)
-        capacity_factor = float(
-            (
-                station_routes.groupby("scenario_id")["charger_capacity_factor"].first().reindex(scenario_weights.index)
-                * scenario_weights
-            ).sum()
-        )
-        failure_multiplier = float(
-            (
-                station_routes.groupby("scenario_id")["vehicle_failure_multiplier"]
-                .first()
-                .reindex(scenario_weights.index)
-                * scenario_weights
-            ).sum()
-        )
-        return_delay = float(
-            (
-                station_routes.groupby("scenario_id")["return_delay_minutes"].first().reindex(scenario_weights.index)
-                * scenario_weights
-            ).sum()
-        )
+        capacity_factor = float((summary["capacity"] * scenario_weights).sum())
+        failure_multiplier = float((summary["failures"] * scenario_weights).sum())
+        return_delay = float((summary["delay"] * scenario_weights).sum())
+        station_rows = station_routes.reset_index(drop=True)
         for index in range(expected_count):
             route_counter += 1
             quantile = (index + 0.5) / expected_count
             selected_profile = _weighted_route_profile_quantile(
-                station_routes.reset_index(drop=True),
+                station_rows,
                 per_route_weights,
                 quantile,
             )
