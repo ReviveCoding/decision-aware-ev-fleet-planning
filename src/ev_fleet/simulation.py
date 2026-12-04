@@ -78,18 +78,17 @@ def _apply_same_day_repairs(
     return residual, int(successful_repairs - remaining)
 
 
-def _compile_inputs(
-    cfg: ProjectConfig,
-    plan: PlanResult,
-    route_template: pd.DataFrame,
-) -> tuple[
-    list[str],
-    dict[str, dict[str, float]],
-    dict[str, dict[str, float]],
-    dict[int, dict[str, Any]],
-    np.ndarray,
-    dict[tuple[str, str], int],
-]:
+@dataclass(frozen=True)
+class SimulationInputs:
+    vehicle_types: list[str]
+    specs: dict[str, dict[str, float]]
+    stations: dict[str, dict[str, float]]
+    scenarios: dict[int, dict[str, Any]]
+    scenario_ids: list[int]
+    weights: np.ndarray
+
+
+def prepare_simulation_inputs(cfg: ProjectConfig, route_template: pd.DataFrame) -> SimulationInputs:
     specs_frame = pd.read_csv(cfg.generated_dir / "vehicle_specs.csv")
     specs: dict[str, dict[str, float]] = {}
     for row in specs_frame.itertuples(index=False):
@@ -114,11 +113,6 @@ def _compile_inputs(
         }
         for row in stations_frame.itertuples(index=False)
     }
-    allocation = {
-        (str(row.station_id), str(row.vehicle_type)): int(row.planned_count)
-        for row in plan.allocation.itertuples(index=False)
-    }
-
     compiled: dict[int, dict[str, Any]] = {}
     scenario_weights: list[float] = []
     for scenario_id, scenario_frame in route_template.groupby("scenario_id", sort=True):
@@ -155,7 +149,7 @@ def _compile_inputs(
         scenario_weights.append(compiled[scenario_key]["weight"])
     weights = np.array(scenario_weights, dtype=float, copy=True)
     weights /= weights.sum()
-    return vehicle_types, specs, stations, compiled, weights, allocation
+    return SimulationInputs(vehicle_types, specs, stations, compiled, sorted(compiled), weights)
 
 
 def simulate_plan(
@@ -171,12 +165,22 @@ def simulate_plan(
     late returns, nonlinear charging taper, and capacity-limited emergency leasing.
     Using the same ``seed_offset`` gives policies exactly the same exogenous draws.
     """
+    return simulate_prepared_plan(cfg, plan, prepare_simulation_inputs(cfg, route_template), seed_offset)
+
+
+def simulate_prepared_plan(
+    cfg: ProjectConfig, plan: PlanResult, inputs: SimulationInputs, seed_offset: int = 0
+) -> SimulationOutput:
     sim = cfg.section("simulation")
     opt = cfg.section("optimization")
     run_count = int(sim.get("runs", 250))
     base_seed = cfg.seed + 5000 + seed_offset
-    vehicle_types, specs, stations, scenarios, weights, allocation = _compile_inputs(cfg, plan, route_template)
-    scenario_ids = sorted(scenarios)
+    vehicle_types, specs, stations = inputs.vehicle_types, inputs.specs, inputs.stations
+    scenarios, weights, scenario_ids = inputs.scenarios, inputs.weights, inputs.scenario_ids
+    allocation = {
+        (str(row.station_id), str(row.vehicle_type)): int(row.planned_count)
+        for row in plan.allocation.itertuples(index=False)
+    }
     max_cube = max(spec["cube"] for spec in specs.values())
     base_failure_probability = float(sim.get("failure_probability", 0.025))
     outage_probability = float(sim.get("charger_outage_probability", 0.06))

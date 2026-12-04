@@ -285,3 +285,87 @@ def test_rcce_hard_blocks_plan_status_and_termination_mismatch(cfg, pipeline_sum
     decision = evaluate_rcce(cfg, inconsistent, replay)
     assert decision.status == "BLOCK"
     assert not decision.checks["solver_feasible"]
+
+
+def test_shared_simulation_inputs_are_independent_of_plan_and_order(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from ev_fleet.config import ProjectConfig
+    from ev_fleet.optimization import PlanResult
+    from ev_fleet.simulation import prepare_simulation_inputs, simulate_prepared_plan
+
+    cfg = ProjectConfig(
+        {"seed": 13, "paths": {"generated_data": str(tmp_path)}, "simulation": {"runs": 8}},
+        tmp_path / "config.yml",
+        tmp_path,
+    )
+    stations = ["s1", "s2"]
+    pd.DataFrame(
+        [
+            dict(
+                station_id=s,
+                site_power_kw=10,
+                charger_ports=1,
+                charger_power_kw=10,
+                mean_dwell_hours=2,
+                repair_capacity=0,
+            )
+            for s in stations
+        ]
+    ).to_csv(tmp_path / "stations.csv", index=False)
+    pd.DataFrame(
+        [
+            dict(
+                vehicle_type="small",
+                cube_capacity=100,
+                battery_kwh=100,
+                usable_fraction=0.9,
+                reserve_kwh=10,
+                daily_fixed_cost=20,
+                variable_cost_per_mile=0.2,
+                charge_power_kw=15,
+            )
+        ]
+    ).to_csv(tmp_path / "vehicle_specs.csv", index=False)
+    routes = pd.DataFrame(
+        [
+            dict(
+                scenario_id=k,
+                scenario_weight=k + 1,
+                route_id=s,
+                station_id=s,
+                required_cube=25,
+                distance_miles=11,
+                energy_kwh=20 + k,
+                criticality="standard",
+                regime="test",
+                charger_capacity_factor=0.7,
+                vehicle_failure_multiplier=1.0,
+                return_delay_minutes=1.0,
+            )
+            for k in (1, 0)
+            for s in reversed(stations)
+        ]
+    )
+    allocation = pd.DataFrame([dict(station_id=s, vehicle_type="small", planned_count=1) for s in stations])
+    plan = PlanResult("base", "OK", 1.0, allocation, pd.DataFrame(), pd.DataFrame(), {})
+    plans = [
+        plan,
+        replace(plan, allocation=allocation.assign(planned_count=2)),
+        replace(plan, solver={"temporary_charging_capacity_kwh": {"s2": 32}}),
+    ]
+    expected = [simulate_plan(cfg, item, routes, 27) for item in plans]
+    paths = []
+    read_csv = pd.read_csv
+
+    def counted(path):
+        paths.append(path.name)
+        return read_csv(path)
+
+    monkeypatch.setattr(pd, "read_csv", counted)
+    inputs = prepare_simulation_inputs(cfg, routes)
+    for j in (0, 1, 2, 2, 1, 0):
+        actual = simulate_prepared_plan(cfg, plans[j], inputs, 27)
+        pd.testing.assert_frame_equal(actual.runs, expected[j].runs)
+        assert actual.summary == expected[j].summary
+    assert paths == ["vehicle_specs.csv", "stations.csv"]

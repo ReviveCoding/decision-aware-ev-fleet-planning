@@ -34,7 +34,13 @@ from .reliability import ReliabilityDecision, evaluate_rcce
 from .reporting import write_reports
 from .rolling import run_rolling_reoptimization
 from .saa import run_saa
-from .simulation import SimulationOutput, compare_simulations, simulate_plan
+from .simulation import (
+    SimulationInputs,
+    SimulationOutput,
+    compare_simulations,
+    prepare_simulation_inputs,
+    simulate_prepared_plan,
+)
 from .sql_pipeline import build_sql_marts
 
 LOGGER = logging.getLogger(__name__)
@@ -120,6 +126,7 @@ def _build_corrective_frontier(
     base_simulation: SimulationOutput,
     evaluation_scenarios: pd.DataFrame,
     base_gate: ReliabilityDecision,
+    inputs: SimulationInputs,
 ) -> tuple[PlanResult, pd.DataFrame, SimulationOutput, ReliabilityDecision, pd.DataFrame]:
     if base_gate.status == "RELEASE":
         frontier = pd.DataFrame(
@@ -220,7 +227,7 @@ def _build_corrective_frontier(
                 actions = actions.copy()
                 actions["corrective_round"] = round_number
                 accumulated_actions.append(actions)
-            simulation = simulate_plan(cfg, candidate, evaluation_scenarios, seed_offset=0)
+            simulation = simulate_prepared_plan(cfg, candidate, inputs, seed_offset=0)
             gate = evaluate_rcce(cfg, candidate, simulation)
             all_actions = pd.concat(accumulated_actions, ignore_index=True) if accumulated_actions else pd.DataFrame()
             record(quantile, round_number, candidate, simulation, gate, all_actions)
@@ -233,7 +240,7 @@ def _build_corrective_frontier(
     if not candidates:
         candidate, actions = build_resilience_candidate(cfg, base_plan, evaluation_scenarios, base_simulation)
         candidate.name = f"{base_plan.name}_resilience_fallback"
-        simulation = simulate_plan(cfg, candidate, evaluation_scenarios, seed_offset=0)
+        simulation = simulate_prepared_plan(cfg, candidate, inputs, seed_offset=0)
         gate = evaluate_rcce(cfg, candidate, simulation)
         record(
             float(candidate.solver.get("shortage_quantile", 0.95)),
@@ -333,9 +340,10 @@ def _run_pipeline_unlocked(cfg: ProjectConfig) -> dict:
         write_json_atomic(cfg.artifacts_dir / "stochastic_value.json", value)
 
     with _stage(timings, "paired_simulation_and_rcce"):
-        deterministic_simulation = simulate_plan(cfg, deterministic, evaluation_scenarios, seed_offset=0)
-        risk_neutral_simulation = simulate_plan(cfg, risk_neutral, evaluation_scenarios, seed_offset=0)
-        risk_aware_simulation = simulate_plan(cfg, risk_aware, evaluation_scenarios, seed_offset=0)
+        inputs = prepare_simulation_inputs(cfg, evaluation_scenarios)
+        deterministic_simulation = simulate_prepared_plan(cfg, deterministic, inputs, seed_offset=0)
+        risk_neutral_simulation = simulate_prepared_plan(cfg, risk_neutral, inputs, seed_offset=0)
+        risk_aware_simulation = simulate_prepared_plan(cfg, risk_aware, inputs, seed_offset=0)
         simulations = {
             "deterministic": deterministic_simulation,
             "risk_neutral": risk_neutral_simulation,
@@ -373,7 +381,7 @@ def _run_pipeline_unlocked(cfg: ProjectConfig) -> dict:
         write_csv_atomic(cfg.artifacts_dir / "base_policy_selection.csv", pd.DataFrame(base_policy_rows))
 
         corrective_plan, corrective_actions, corrective_simulation, corrective_gate, frontier = (
-            _build_corrective_frontier(cfg, base_plan, base_simulation, evaluation_scenarios, base_gate)
+            _build_corrective_frontier(cfg, base_plan, base_simulation, evaluation_scenarios, base_gate, inputs)
         )
         save_plan(corrective_plan, cfg.artifacts_dir / "corrective_plan.json")
         write_csv_atomic(cfg.artifacts_dir / "corrective_actions.csv", corrective_actions)
