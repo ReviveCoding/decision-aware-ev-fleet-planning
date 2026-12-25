@@ -27,3 +27,13 @@ Local clean source and built wheel paths were validated. GitHub-hosted workflow 
 - Added `ev-fleet --version` and included it in the canonical local qualification script.
 - Updated GitHub checkout action usage to `actions/checkout@v7` based on the current official action README.
 - Re-ran impacted gates: 121 tests twice after final source changes, lint, format, compile, canonical qualification, smoke repeats, medium, GPU-smoke, API lifecycle, failure injection, reproducibility, reference export, clean source, and exact wheel external smoke/validate.
+
+## Technical report · 25 December 2026
+
+When stochastic fleet plans lose their sample advantage
+
+On medium instances the two archived comparisons agree on the direction of the reversal even though their objective values differ. Each compares two fixed allocations with recourse. The decision depends on the cost difference out of sample.
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
+
+Build the PDF from the repository root with two runs of `pdflatex TECHNICAL_REPORT.tex`.

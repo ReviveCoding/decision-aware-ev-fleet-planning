@@ -1,0 +1,199 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={When stochastic fleet plans lose their sample advantage},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize decision-aware-ev-fleet-planning}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{When stochastic fleet plans lose their sample advantage}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries When stochastic fleet plans lose their sample advantage\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+The depot study couples demand forecasts to fleet allocation, charging and recourse. Its central comparison asks whether a first-stage plan selected against a distribution of demand reduces cost on scenarios outside the optimization sample.
+
+\sub{Main finding}
+
+On medium instances the two archived comparisons agree on the direction of the reversal even though their objective values differ. Each compares two fixed allocations with recourse. The decision depends on the cost difference out of sample.
+
+\sub{What is held fixed}
+
+The forecast ladder records prediction error, upper-quantile calibration and downstream cost. In the stored medium reference run the selected Poisson forecast has MAE 8.90292 and empirical P90 coverage 0.885714. The planner compares a deterministic expected-demand allocation with scenario-based alternatives. To value a first-stage allocation, fix it and solve the allowed recourse problem on each scenario.
+
+For costs, define $VSS=J(x_{EV})-J(x_{SP})$, where $J$ averages optimized recourse and first-stage cost over a common scenario set. Optimizing $x_{SP}$ on that same set favors it by construction. Evaluating both fixed plans on fresh scenarios removes that guarantee. The perfect-information comparison allows a different first-stage choice per scenario and answers a separate question.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Fixed expected-demand and stochastic plans & Cost after scenario recourse & Simulation \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/tree/d4922aee9e1eb366a93b880d36c3b598f4aa3873}{\texttt{d4922aee9e1e}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup \small\linespread{1.02}\selectfont 
+
+\sub{Release candidate results by profile}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.18\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.25\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.43\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Profile & \bfseries\color{Teal} Sample VSS & \bfseries\color{Teal} Held-out empirical VSS & \bfseries\color{Teal} Implication \\
+\midrule
+Smoke & 741.66 & 738.10 & Positive on both sets \\
+Medium & 605.57 & \ensuremath{-}408.86 & Retain the deterministic base \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The medium comparison reverses sign by 1,014.43 cost units. The table comes from the release candidate evidence. The separate reference files contain other realizations. Their sample and held-out values are 288.36 and \ensuremath{-}890.00 for smoke and 1,137.59 and \ensuremath{-}69.33 for medium. For example, the latter held-out value follows directly from 10,725.03 minus 10,794.36. Profile names alone do not identify a run.
+
+A separate 240-run deterministic-to-risk-neutral policy replay reports mean savings of 125.06 with a 95\% interval from \ensuremath{-}93.95 to 359.66. Its mean service gain is 0.00420. Do not substitute this replay contrast for the fixed-allocation VSS calculation.
+
+\sub{Later forecast comparison}
+
+The July 2026 EV fleet technical report (section 8) compares a decision-calibrated ensemble against the strongest classical forecast on two synthetic horizons. On the first, v0.8.1, MAE fell from 17.671 to 17.301 and simulated decision cost fell from 48,280.16 to 47,993.73. On the later v0.8.2 horizon, MAE went from 22.429 to 22.449. The paired daily cost interval [\ensuremath{-}456.75, 269.90] included zero. The initial cost gain did not replicate convincingly. These are forecast comparisons, separate from the stochastic-plan estimates above.
+
+\sub{Numerical check}
+
+\mathline{605.57-(-408.86)=1014.43}
+
+The sign of the held-out comparison determines which fixed plan is cheaper on that sample. A forecast's nominal coverage does not identify the cost of a shortage under recourse.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{Why the sample advantage disappears}
+
+Write $Q(x,\xi)$ for minimum feasible recourse cost under demand $\xi$ and $J_D(x)=c^\top x+|D|^{-1}\sum_{\xi\in D}Q(x,\xi)$. Use $D$ to choose $\hat x$ and $H$ to evaluate both $\hat x$ and the expected-demand plan $x_0$. Both must be feasible on the same accounting basis.
+
+\sub{Proposition}
+
+If $\hat x$ minimizes $J_D$ exactly and $x_0$ is an admissible alternative, sample savings are nonnegative. The held-out savings depend on the difference of the two evaluation shifts.
+
+\mathline{V_H=V_D+e(x_0)-e(\hat x),\qquad e(x)=J_H(x)-J_D(x).}
+
+\textbf{Derivation.} Optimality gives $J_D(\hat x)\le J_D(x_0)$. Substitute $J_H(x)=J_D(x)+e(x)$ in the held-out difference and collect terms. A reversal occurs when the fitted plan incurs a larger adverse shift than the reference by more than $V_D$. With a nonzero certified absolute solver gap, the sample lower bound weakens by that gap.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Cost shift difference & \bfseries\color{Teal} Medium savings & \bfseries\color{Teal} Smoke savings \\
+\midrule
+0 & 605.57 & 741.66 \\
+300 & 305.57 & 441.66 \\
+605.57 & 0 & 136.09 \\
+741.66 & \ensuremath{-}136.09 & 0 \\
+1014.43 & \ensuremath{-}408.86 & \ensuremath{-}272.77 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Each row imposes the same hypothetical excess shift on the two candidate profiles. The last row reproduces the medium observation. The smoke observation instead implies a shift of 3.56. A solver certificate controls optimization error on a given sample only.
+
+\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+\kicker{Audit unit\quad demand scenario}
+
+Recover the first-stage vector before changing the demand tape. Freeze charging, service penalties and the recourse information set. Recompute both scenario costs with identical draws and flag any infeasibility. For interval estimation resample complete demand scenarios with both plans attached.
+
+\sub{Statistical considerations}
+
+When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
+
+\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
+
+The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
+
+For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
+
+\sub{Reproduction}
+
+Run the smoke and medium configurations into separate directories. Reconcile solver feasibility, objective values and recourse costs before comparing outcomes. Match scenarios across policies, then inspect service and shortage alongside cost. The smoke solver's zero reported gap establishes optimization accuracy for that instance. It cannot rule out distributional error or establish realized fleet savings.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{decision-aware-ev-fleet-planning}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/docs/release_candidate_evidence.json}{Release candidate evidence}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/README.md}{Project documentation}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/reference_results/medium/reports/model_and_optimization_card.md}{reference\_\allowbreak{}results/\allowbreak{}medium/\allowbreak{}reports/\allowbreak{}model\_\allowbreak{}and\_\allowbreak{}optimization\_\allowbreak{}card.md}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/reference_results/medium/paired_policy_comparison.csv}{reference\_\allowbreak{}results/\allowbreak{}medium/\allowbreak{}paired\_\allowbreak{}policy\_\allowbreak{}comparison.csv}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/reference_results/medium/stochastic_value.json}{reference\_\allowbreak{}results/\allowbreak{}medium/\allowbreak{}stochastic\_\allowbreak{}value.json}}
+
+\entry{R6}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/reference_results/smoke/stochastic_value.json}{reference\_\allowbreak{}results/\allowbreak{}smoke/\allowbreak{}stochastic\_\allowbreak{}value.json}}
+
+\entry{A1}{Jinwoo Bae. Decision-Aware EV Fleet Planning. Technical documentation, July 2026, section 8. Evaluations 0.8.1 and 0.8.2.}
+
+\endgroup
+
+\sub{Methods and data}
+
+Sample-average approximation [M1] explains the training objective. Selection on noisy estimates [M2] can favor a plan in its design sample. Forecast evaluation [M3] requires stating whether a forecast estimates a central value or a tail.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1137/S1052623499363220}{A. Kleywegt, A. Shapiro and T. Homem-de-Mello (2002). The Sample Average Approximation Method for Stochastic Discrete Optimization. SIAM J. Optim. 10.1137/S1052623499363220}}
+
+\entry{M2}{\href{https://doi.org/10.1287/mnsc.1050.0451}{J. Smith and R. Winkler (2006). The Optimizer's Curse: Skepticism and Postdecision Surprise in Decision Analysis. Management Science. 10.1287/mnsc.1050.0451}}
+
+\entry{M3}{\href{https://doi.org/10.1198/jasa.2011.r10138}{T. Gneiting (2011). Making and Evaluating Point Forecasts. JASA. 10.1198/jasa.2011.r10138}}
+
+\entry{M4}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning}{ReviveCoding / decision-aware-ev-fleet-planning}\par}
+
+\end{document}

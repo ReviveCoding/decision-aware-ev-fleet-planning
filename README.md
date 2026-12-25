@@ -354,4 +354,6 @@ The core MILP uses `scipy.optimize.milp`, backed by HiGHS. Smoke mode is intenti
 
 Project code is released under the MIT License. Upstream datasets retain their own licenses and are not redistributed here.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
