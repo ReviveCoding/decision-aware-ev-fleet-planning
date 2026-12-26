@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize decision-aware-ev-fleet-planning}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{When stochastic fleet plans lose their sample advantage}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries When stochastic fleet plans lose their sample advantage\par}
 
@@ -46,11 +52,11 @@
 
 The depot study couples demand forecasts to fleet allocation, charging and recourse. Its central comparison asks whether a first-stage plan selected against a distribution of demand reduces cost on scenarios outside the optimization sample.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 On medium instances the two archived comparisons agree on the direction of the reversal even though their objective values differ. Each compares two fixed allocations with recourse. The decision depends on the cost difference out of sample.
 
-\sub{What is held fixed}
+\section{What is held fixed}
 
 The forecast ladder records prediction error, upper-quantile calibration and downstream cost. In the stored medium reference run the selected Poisson forecast has MAE 8.90292 and empirical P90 coverage 0.885714. The planner compares a deterministic expected-demand allocation with scenario-based alternatives. To value a first-stage allocation, fix it and solve the allowed recourse problem on each scenario.
 
@@ -67,13 +73,48 @@ Fixed expected-demand and stochastic plans & Cost after scenario recourse & Simu
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/tree/d4922aee9e1eb366a93b880d36c3b598f4aa3873}{\texttt{d4922aee9e1e}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
 
-\begingroup \small\linespread{1.02}\selectfont 
+
+\section{Decisions before and after demand}
+
+\subsection{Information constraints}
+
+Write $x_d$ for vehicles assigned to depot $d$ before realization and $b_d$ for reserved charging capacity. Scenario $\omega$ supplies demand $D_{d\omega}$. A reduced representation uses served requests $s$, shortage $u$ and redeployment $r$ after demand is known. The following balance abstracts the time-indexed charging and return constraints.
+
+\mathline{s_{d\omega}+u_{d\omega}=D_{d\omega},\qquad s_{d\omega}\leq x_d+\sum_j(r_{jd\omega}-r_{dj\omega}).}
+
+The same $x$ and $b$ enter every scenario. First-stage allocations obey a common fleet bound. Recourse obeys flow conservation and charging availability. Treating $x_d$ as a free choice per realization converts the comparison into a perfect-information benchmark. A fixed-plan replay can reoptimize permitted moves after demand is observed.
+
+\subsection{Three objectives and their ordering}
+
+Let $f(x,\omega)$ include initial expense and optimal feasible recourse, with charging decisions included in $x$. On a finite set with weights $p_\omega$ summing to one and a feasible expected-demand solution $x_E$,
+
+\mathline{\sum_\omega p_\omega\min_x f(x,\omega)\ \leq\ \min_x\sum_\omega p_\omega f(x,\omega)\ \leq\ \sum_\omega p_\omega f(x_E,\omega).}
+
+Each scenario-specific minimum cannot exceed the cost of the common stochastic optimum on that scenario. Multiply by nonnegative probabilities and sum. For the second inequality the expected-demand solution is a feasible competitor. This proves nonnegative expected value of perfect information and value of the stochastic solution on the optimization sample under exact solution. If unmet demand makes a plan infeasible, include a stated penalty or report failure before forming an average.
+
+\subsection{Forecast ladder before dispatch}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26407\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14444\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14444\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14444\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14444\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.15817\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Forecast & \bfseries\color{Teal} MAE & \bfseries\color{Teal} Worst depot & \bfseries\color{Teal} P90 loss & \bfseries\color{Teal} Coverage & \bfseries\color{Teal} Decision cost \\
+\midrule
+Poisson & 8.903 & 12.437 & 2.368 & 88.57\% & 17,711.1 \\
+Seasonal & 12.843 & 19.607 & 3.089 & 94.29\% & 18,052.5 \\
+Quantile boosting & 9.156 & 13.131 & 2.417 & 85.00\% & 20,998.4 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Seasonal forecasting achieved the highest reported service rate, 0.92962, and used 173.714 active vehicles on average. Poisson achieved 0.91204 with 144.571. The difference of about 29 vehicles helps explain why a service-only ranking differs from the cost comparison.
+
+\section{Results for the specified comparison}
+
+\begingroup 
 
 \sub{Release candidate results by profile}
 
@@ -103,7 +144,48 @@ The sign of the held-out comparison determines which fixed plan is cheaper on th
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{Why the sample advantage disappears}
+
+
+\section{Checks on stored reference instances}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.1\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.15\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.13\dimexpr\linewidth-54pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Run & \bfseries\color{Teal} Count & \bfseries\color{Teal} Mean plan & \bfseries\color{Teal} Stochastic & \bfseries\color{Teal} Foresight & \bfseries\color{Teal} VSS & \bfseries\color{Teal} EVPI \\
+\midrule
+medium fit & 5 & 7248.83 & 6111.23 & 4432.47 & 1137.59 & 1678.76 \\
+medium test & 5 & 10725.03 & 10794.36 & 5440.05 & \ensuremath{-}69.33 & 5354.31 \\
+smoke fit & 3 & 8165.39 & 7877.03 & 6612.10 & 288.36 & 1264.93 \\
+smoke test & 3 & 5723.90 & 6613.90 & 3100.13 & \ensuremath{-}890.00 & 3513.77 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+For each row, subtract stochastic cost from the mean-plan cost to obtain VSS. Subtract foresight cost from stochastic cost for the information gap. The reference medium fit has a gap of 1,678.76 to foresight. On evaluation demand, the fixed stochastic solution costs 69.33 more than the fixed mean plan. Both rows come from the reference JSON files. The separate release candidate above has different scenario draws.
+
+\subsection{Paired policy replay}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3044\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.1838\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.1838\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.1838\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.14421\dimexpr\linewidth-36pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Change over 240 paired runs & \bfseries\color{Teal} Cost saved & \bfseries\color{Teal} 95\% lower & \bfseries\color{Teal} 95\% upper & \bfseries\color{Teal} Service gain \\
+\midrule
+Mean to risk neutral & 125.06 & \ensuremath{-}93.95 & 359.66 & 0.00420 \\
+Neutral to risk aware & \ensuremath{-}92.86 & \ensuremath{-}98.16 & \ensuremath{-}88.72 & 0 \\
+Mean to corrective & \ensuremath{-}11,891.14 & \ensuremath{-}12,253.38 & \ensuremath{-}11,517.74 & 0.02288 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Only 42.5\% of runs show lower cost for the risk-neutral policy despite the positive average. The correction reduces shortage by 2.2625 units on average. Charging its entire extra cost to shortages would require a marginal value near 5,256 per recovered unit to break even under linear valuation. This ratio of means cannot identify the willingness to pay for an individual booking.
+
+\section{Reading the optimization and release diagnostics together}
+
+The stored run summary marks the deterministic, risk-neutral, stochastic and rolling plan solves as optimal. The first three risk checks all block the initial plans. A deterministic base is selected and a corrective capacity candidate is triggered. The recommendation then passes the risk check. The GPU challenger is disabled in this configuration. A successful solver termination and a passing risk decision answer separate questions.
+
+For a minimization problem with incumbent $J$ and dual bound $L$, zero reported gap measures agreement of two optimization bounds up to tolerances. The deterministic record has dual bound 4,338.680868 with zero reported bound, constraint and integrality violations. Its objective reconciliation error is zero. These checks apply to the formulated problem. None changes the sampling error in a demand forecast or the out-of-sample cost of reserving additional vehicles.
+
+A replication should first recover the feasible plan and cost decomposition, then replay the risk test with the identical scenario identifiers. Disabling correction gives the cost of a blocked base under the simulator's scoring convention. Enabling it evaluates a different decision system. Combining the first system's cost with the second system's release status would describe a plan that was never evaluated.
+
+\section{Why the sample advantage disappears}
 
 Write $Q(x,\xi)$ for minimum feasible recourse cost under demand $\xi$ and $J_D(x)=c^\top x+|D|^{-1}\sum_{\xi\in D}Q(x,\xi)$. Use $D$ to choose $\hat x$ and $H$ to evaluate both $\hat x$ and the expected-demand plan $x_0$. Both must be feasible on the same accounting basis.
 
@@ -132,33 +214,57 @@ If $\hat x$ minimizes $J_D$ exactly and $x_0$ is an admissible alternative, samp
 
 Each row imposes the same hypothetical excess shift on the two candidate profiles. The last row reproduces the medium observation. The smoke observation instead implies a shift of 3.56. A solver certificate controls optimization error on a given sample only.
 
-\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+
+\section{Experiments leading to the fleet comparison}
+
+\subsection{Operational decisions at a forecast origin}
+
+{\small\sffamily\color{Muted}A1, pp. 3, 4, 5\par}\nopagebreak
+
+The system addresses a fleet-planning problem under uncertain workload and charging conditions. The decision layer determines station and vehicle-type allocation, temporary capacity use, charging feasibility, reserve posture, and rolling re-optimization after compound stress events.
+
+The forecasting layer is intentionally competitive rather than complexity-first. It starts with transparent and classical comparators, adds an optional temporal quantile Transformer challenger, then uses temporal splits and calibration-aware decision selection before permitting a model to influence the fleet plan.
+
+The decision layer uses multiple optimization formulations so that a simple expected-value plan can be compared against uncertainty-sensitive alternatives. The project records both solver outputs and the downstream replay consequences of those outputs.
+
+\subsection{The capacity envelope and its inputs}
+
+{\small\sffamily\color{Muted}A1, p. 6\par}\nopagebreak
+
+The Reliability-Calibrated Capacity Envelope is the project's central specialty. Rather than treating reliability as a single opaque score, it evaluates a candidate plan across multiple operational dimensions and emits a governed release decision.
+
+The v0.8 performance track used public Amazon Last Mile route/package structure to calibrate a controlled synthetic EV operations benchmark. It did not use real Amazon EV charging sessions, actual delivered kWh, or production Amazon fleet outcomes.
+
+\subsection{Comparison across forecast horizons}
+
+{\small\sffamily\color{Muted}A1, pp. 7, 8\par}\nopagebreak
+
+The v0.8 research extension asked whether a decision-calibrated ensemble could deliver a material advantage over the strongest classical baseline. v0.8.1 observed a small favorable directional result on one held-out synthetic horizon. v0.8.2 then evaluated a later unseen horizon and did not reproduce a material advantage.
+
+Paired bootstrap evidence on this horizon favored DCE: daily absolute-error difference 95\% CI = [-0.468, -0.278]. daily planning-cost difference 95\% CI = [-550.94, -50.04].
+
+Paired bootstrap intervals included zero on the later horizon: daily absolute-error difference 95\% CI = [-0.347, 0.405]. daily planning-cost difference 95\% CI = [-456.75, 269.90].
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad demand scenario}
 
 Recover the first-stage vector before changing the demand tape. Freeze charging, service penalties and the recourse information set. Recompute both scenario costs with identical draws and flag any infeasibility. For interval estimation resample complete demand scenarios with both plans attached.
 
-\sub{Statistical considerations}
-
-When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
-
-\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
-
-The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
-
-For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
-
 \sub{Reproduction}
 
 Run the smoke and medium configurations into separate directories. Reconcile solver feasibility, objective values and recourse costs before comparing outcomes. Match scenarios across policies, then inspect service and shortage alongside cost. The smoke solver's zero reported gap establishes optimization accuracy for that instance. It cannot rule out distributional error or establish realized fleet savings.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{decision-aware-ev-fleet-planning}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/docs/release_candidate_evidence.json}{Release candidate evidence}}
 
@@ -172,15 +278,27 @@ Run the smoke and medium configurations into separate directories. Reconcile sol
 
 \entry{R6}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/reference_results/smoke/stochastic_value.json}{reference\_\allowbreak{}results/\allowbreak{}smoke/\allowbreak{}stochastic\_\allowbreak{}value.json}}
 
-\entry{A1}{Jinwoo Bae. Decision-Aware EV Fleet Planning. Technical documentation, July 2026, section 8. Evaluations 0.8.1 and 0.8.2.}
+
+
+\entry{E1}{\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning/blob/d4922aee9e1eb366a93b880d36c3b598f4aa3873/reference_results/medium/run_summary.json}{reference\_\allowbreak{}results/\allowbreak{}medium/\allowbreak{}run\_\allowbreak{}summary.json}}
+
+\entry{A1}{Jinwoo Bae. \emph{Decision-Aware EV Fleet Planning}. Author archive. Page references identify the material adapted in the experimental account.}
 
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Sample-average approximation [M1] explains the training objective. Selection on noisy estimates [M2] can favor a plan in its design sample. Forecast evaluation [M3] requires stating whether a forecast estimates a central value or a tail.
 
+
+
+\textsf{\color{Teal}[S1]} A tail mean for shortage can give fractional weight to a scenario at the boundary, particularly in a small scenario set.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1137/S1052623499363220}{A. Kleywegt, A. Shapiro and T. Homem-de-Mello (2002). The Sample Average Approximation Method for Stochastic Discrete Optimization. SIAM J. Optim. 10.1137/S1052623499363220}}
 
@@ -190,9 +308,15 @@ Sample-average approximation [M1] explains the training objective. Selection on 
 
 \entry{M4}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1016/S0378-4266(02)00283-2}{Carlo Acerbi and Dirk Tasche (2002). On the coherence of expected shortfall. Journal of Banking \& Finance 26, 1487-1503.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/decision-aware-ev-fleet-planning}{ReviveCoding / decision-aware-ev-fleet-planning}\par}
 

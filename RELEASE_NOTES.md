@@ -34,6 +34,8 @@ When stochastic fleet plans lose their sample advantage
 
 On medium instances the two archived comparisons agree on the direction of the reversal even though their objective values differ. Each compares two fixed allocations with recourse. The decision depends on the cost difference out of sample.
 
+The expanded edition includes “Decisions before and after demand” and the supporting calculations (7 pages).
+
 [PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
 
 Build the PDF from the repository root with two runs of `pdflatex TECHNICAL_REPORT.tex`.
